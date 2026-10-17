@@ -1,0 +1,4 @@
+# Not needed to build or run the site
+audit/
+.taste-skill/
+dogfood-output/

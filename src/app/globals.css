@@ -1,26 +1,400 @@
 @import "tailwindcss";
 
+/*
+ * One theme, taken from the place: the pale limestone of the Uluwatu cliff, the blue-black of the
+ * Indian Ocean after sunset, and the brand's gold kept for actions only.
+ * One typeface throughout: Bricolage Grotesque, the closest open match to the logo's grotesque.
+ * Heavy capitals for display (as in the wordmark), the regular weight for reading.
+ */
+@theme {
+  --color-gold: #c9a46c;
+  --color-bronze: #7a5c30;
+  --color-sand: #c9a46c;
+  --color-ink: #12181a;
+  --color-night: #12181a;
+  --color-abyss: #0b1012;
+  --color-muted: #545a5b;
+  --color-mist: #d0d1cb;
+  --color-paper: #dddeda;
+  --color-stone: #e9eae6;
+
+  --font-display: var(--font-brand), system-ui, sans-serif;
+  --font-sans: var(--font-brand), system-ui, sans-serif;
+  --font-serif: var(--font-brand), system-ui, sans-serif;
+
+  --ease-tide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --section-y: clamp(40px, 5vw, 80px);
+  --gutter: clamp(16px, 3vw, 40px);
+  --header-h: 68px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background: var(--color-night);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-stone);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Sections butt against each other: no stray margins, no white seams between them. */
+main {
+  display: flow-root;
+}
+main > section,
+main > div,
+footer {
+  margin-block: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* Gold is for dark grounds. On the limestone surfaces it darkens to bronze so text stays readable. */
+@scope (.tone-light, .tone-paper, .bg-stone, .bg-paper, .bg-mist) to (.tone-dark, .bg-night, .bg-abyss, .bg-gold) {
+  .text-gold {
+    color: var(--color-bronze);
+  }
+}
+
+@layer components {
+  /* Display face at small sizes: semibold and slightly tight, like the logo's second line. */
+  .font-display {
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .section {
+    padding-block: var(--section-y);
+    padding-inline: var(--gutter);
+  }
+  .section + .section[data-tone="same"] {
+    padding-top: 0;
+  }
+
+  .tone-light {
+    background: var(--color-stone);
+    color: var(--color-ink);
+  }
+  .tone-paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .tone-dark {
+    background: var(--color-night);
+    color: var(--color-stone);
+  }
+
+  /* The wordmark voice: heavy capitals, set tight. */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(48px, 8vw, 136px);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: clamp(34px, 4.2vw, 68px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 2.4vw, 36px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  .lede {
+    font-size: clamp(17px, 1.2vw, 19px);
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+  .tone-dark .lede {
+    color: rgb(234 232 226 / 0.86);
+  }
+  .italic-line {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* One button: square, flat gold fill, sentence case, readable size. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 48px;
+    background: var(--color-gold);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1;
+    padding: 0 24px;
+    white-space: nowrap;
+    transition:
+      background-color 0.3s var(--ease-tide),
+      color 0.3s var(--ease-tide),
+      transform 0.3s var(--ease-tide);
+  }
+  .btn::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: rotate(45deg) translate(-2px, 2px);
+    transition: transform 0.35s var(--ease-tide);
+  }
+  .btn:hover {
+    background: var(--color-ink);
+    color: var(--color-stone);
+  }
+  .btn:hover::after {
+    transform: rotate(45deg) translate(1px, -1px);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-solid {
+    background: var(--color-gold);
+  }
+  .tone-dark .btn:hover,
+  .btn-light:hover,
+  .bg-night .btn:hover {
+    background: var(--color-stone);
+    color: var(--color-ink);
+  }
+  .btn-light {
+    background: var(--color-stone);
+    color: var(--color-ink);
+  }
+  /* The second action beside a gold button: same shape and type, outlined so the gold one leads. */
+  .btn-ghost {
+    background: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--color-gold);
+  }
+  .btn-ghost:hover,
+  .tone-dark .btn-ghost:hover,
+  .bg-night .btn-ghost:hover {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  /* Sticky bars sit under the header while it is showing, and slide up to the top when it hides. */
+  .sticky-below-header {
+    top: 0;
+    transition: top 0.5s var(--ease-tide);
+  }
+  :root[data-header="shown"] .sticky-below-header {
+    top: var(--header-h);
+  }
+
+  /* Text link: underline that redraws from the left on hover. */
+  .link-gold {
+    display: inline-block;
+    font-weight: 500;
+    font-size: 16px;
+    color: inherit;
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1.5px no-repeat; /* taste-skill-ignore: underline, not a fill */
+    padding-bottom: 3px;
+    transition:
+      background-size 0.45s var(--ease-tide),
+      color 0.3s;
+  }
+  .link-gold:hover {
+    background-size: 0% 1.5px;
+    background-position: right bottom;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Load-time entrances: CSS, so a page whose script fails still shows everything. */
+@keyframes rise-in {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 1.2s var(--ease-tide) both;
+  animation-delay: var(--delay, 0s);
+}
+.fade-up {
+  animation: fade-up 1s var(--ease-tide) both;
+  animation-delay: var(--delay, 0s);
+}
+
+/*
+ * Scroll entrances, driven by the scroll position itself. Where scroll timelines are not
+ * supported, or motion is reduced, nothing is hidden: the content simply sits in place.
+ */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes reveal-wipe-left {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes reveal-settle {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal,
+    .reveal-wipe,
+    .reveal-wipe-left,
+    .reveal-settle {
+      animation-timing-function: var(--ease-tide);
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+    .reveal {
+      animation-name: reveal-rise;
+      animation-range: entry var(--r0, 0%) entry calc(var(--r0, 0%) + 55%);
+    }
+    .reveal-wipe {
+      animation-name: reveal-wipe;
+      animation-range: entry 5% cover 40%;
+    }
+    .reveal-wipe-left {
+      animation-name: reveal-wipe-left;
+      animation-range: entry 5% cover 40%;
+    }
+    .reveal-settle {
+      animation-name: reveal-settle;
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Interior page heroes (PageHero, Mana Gallery). Unlayered so it beats the base h1 rule. */
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(40px, 7vw, 124px);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
 }
